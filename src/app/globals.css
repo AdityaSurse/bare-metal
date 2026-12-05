@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+:root {
+  --bm-bg: #050a14;
+  --bm-navy: #0b1628;
+  --bm-panel: #0e1a2e;
+  --bm-line: #1e3a5f;
+  --bm-cyan: #5ee7ff;
+  --bm-pink: #ff5c8a;
+  --bm-amber: #ffb347;
+  --bm-green: #3ddc84;
+  --bm-copper: #d98a4a;
+  --bm-violet: #9b7bff;
+  --bm-white: #e8f4ff;
+  --bm-dim: #6b8aa8;
+
+  --tier-1: #6b8aa8;
+  --tier-2: #8aa0b8;
+  --tier-3: #3ddc84;
+  --tier-4: #ffb347;
+  --tier-5: #ff5c8a;
+  --tier-6: #5ee7ff;
+}
+
+@theme inline {
+  --color-bm-bg: var(--bm-bg);
+  --color-bm-navy: var(--bm-navy);
+  --color-bm-panel: var(--bm-panel);
+  --color-bm-line: var(--bm-line);
+  --color-bm-cyan: var(--bm-cyan);
+  --color-bm-pink: var(--bm-pink);
+  --color-bm-amber: var(--bm-amber);
+  --color-bm-green: var(--bm-green);
+  --color-bm-copper: var(--bm-copper);
+  --color-bm-violet: var(--bm-violet);
+  --color-bm-white: var(--bm-white);
+  --color-bm-dim: var(--bm-dim);
+
+  --color-tier-1: var(--tier-1);
+  --color-tier-2: var(--tier-2);
+  --color-tier-3: var(--tier-3);
+  --color-tier-4: var(--tier-4);
+  --color-tier-5: var(--tier-5);
+  --color-tier-6: var(--tier-6);
+
+  --font-pixel: var(--font-pixel);
+  --font-mono: var(--font-mono);
+}
+
+html,
+body {
+  background-color: var(--bm-bg);
+  color: var(--bm-white);
+  font-family:
+    var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  min-height: 100%;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 1) 2px,
+    rgba(0, 0, 0, 1) 4px
+  );
+  opacity: 0.06;
+}
+
+html.no-crt body::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    display: none;
+  }
+}
+
+img.pixel {
+  image-rendering: pixelated;
+}
