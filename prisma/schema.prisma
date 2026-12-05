@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id         String   @id
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @updatedAt
+  runs       Run[]
+}
+
+model Run {
+  id         String    @id @default(cuid())
+  playerId   String
+  player     Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  mode       String
+  runKey     String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  score      Int       @default(0)
+  guesses    Guess[]
+
+  @@unique([playerId, mode, runKey])
+  @@index([mode, runKey])
+}
+
+model Guess {
+  id        String   @id @default(cuid())
+  runId     String
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  promptId  String
+  slot      Int
+  raw       String
+  answerId  String?
+  tierIndex Int?
+  points    Int
+  createdAt DateTime @default(now())
+
+  @@unique([runId, slot])
+  @@index([promptId])
+}
+
+model PickStat {
+  promptId String
+  answerId String
+  count    Int    @default(0)
+
+  @@id([promptId, answerId])
+}
+
+model PromptStat {
+  promptId   String @id
+  totalPicks Int    @default(0)
+}
+
+model Announcement {
+  id       String   @id @default(cuid())
+  message  String
+  startsAt DateTime
+  endsAt   DateTime
+
+  @@index([startsAt, endsAt])
+}
