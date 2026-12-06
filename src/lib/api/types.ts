@@ -153,6 +153,7 @@ export interface RevealAnswerItem {
   display: string;
   count: number;
   pickPct: number;
+  tierIndex: TierIndex;
 }
 
 export interface RevealPromptItem {
@@ -166,4 +167,17 @@ export interface RevealPromptItem {
 export interface RevealResponse {
   dailyNumber: number;
   prompts: RevealPromptItem[];
+}
+
+export interface PlayerDailyHistoryItem {
+  dailyNumber: number;
+  score: number;
+  depthNm: number;
+  zone: number;
+}
+
+export interface PlayerStatsResponse {
+  playerId: string;
+  todayDailyNumber: number;
+  dailyHistory: PlayerDailyHistoryItem[];
 }

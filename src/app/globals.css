@@ -163,6 +163,17 @@ img.pixel {
   }
 }
 
+@keyframes bm-panel-slide-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes bm-input-shake {
   0%,
   100% {
@@ -369,6 +380,17 @@ img.pixel {
   animation: bm-hud-aberration 800ms steps(2, end) 1;
 }
 
+.bm-panel-slide-up {
+  animation: bm-panel-slide-up 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html.bm-reduced-motion *,
+html.bm-reduced-motion *::before,
+html.bm-reduced-motion *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::after {
     display: none;
@@ -379,6 +401,7 @@ img.pixel {
   .bm-volt-squash,
   .bm-trail-dot,
   .bm-card-slide-down,
+  .bm-panel-slide-up,
   .bm-input-shake,
   .bm-timer-shake,
   .bm-reveal-pop,

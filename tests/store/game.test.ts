@@ -13,7 +13,12 @@ const MOCK_SUMMARY: RunSummary = {
   score: 420,
   depthNm: 10,
   depthFormatted: "10 nm",
-  zone: { zone: 5, name: "Microarchitecture", thresholdNm: 22, depthLabel: "22 nm" },
+  zone: {
+    zone: 5,
+    name: "Microarchitecture",
+    thresholdNm: 22,
+    depthLabel: "22 nm",
+  },
   guesses: MOCK_PROMPTS.map((p, slot) => ({
     slot,
     promptId: p.id,
@@ -112,7 +117,12 @@ describe("game state machine", () => {
       points: 60,
       runScore: (slot + 1) * 60,
       depthNm: 1000 / (slot + 1),
-      zone: { zone: 4, name: "Assembly & ISA", thresholdNm: 90, depthLabel: "90 nm" },
+      zone: {
+        zone: 4,
+        name: "Assembly & ISA",
+        thresholdNm: 90,
+        depthLabel: "90 nm",
+      },
       pickRatePct: 3.4,
     }));
     apiMocks.finishDaily.mockResolvedValue(MOCK_SUMMARY);
@@ -127,7 +137,9 @@ describe("game state machine", () => {
       expect(useGameStore.getState().slot).toBe(slot);
       await useGameStore.getState().submit("Bascule");
       expect(useGameStore.getState().phase).toBe("reveal");
-      expect(useGameStore.getState().lastReveal?.display).toBe("Bascule bridge");
+      expect(useGameStore.getState().lastReveal?.display).toBe(
+        "Bascule bridge"
+      );
       await useGameStore.getState().next();
     }
 
@@ -215,7 +227,12 @@ describe("game state machine", () => {
       points: 60,
       runScore: 60,
       depthNm: 3700,
-      zone: { zone: 1, name: "User Space", thresholdNm: 10000, depthLabel: "10 µm" },
+      zone: {
+        zone: 1,
+        name: "User Space",
+        thresholdNm: 10000,
+        depthLabel: "10 µm",
+      },
     });
     await firstCall;
     expect(useGameStore.getState().phase).toBe("reveal");
@@ -232,7 +249,12 @@ describe("game state machine", () => {
       points: 0,
       runScore: 60,
       depthNm: 3700,
-      zone: { zone: 1, name: "User Space", thresholdNm: 10000, depthLabel: "10 µm" },
+      zone: {
+        zone: 1,
+        name: "User Space",
+        thresholdNm: 10000,
+        depthLabel: "10 µm",
+      },
     });
 
     await useGameStore.getState().timeout("");
@@ -316,7 +338,12 @@ describe("game state machine", () => {
         points: 10,
         runScore: 10,
         depthNm: 8000,
-        zone: { zone: 1, name: "User Space", thresholdNm: 10000, depthLabel: "10 µm" },
+        zone: {
+          zone: 1,
+          name: "User Space",
+          thresholdNm: 10000,
+          depthLabel: "10 µm",
+        },
       });
 
     await useGameStore.getState().start("daily", "1");

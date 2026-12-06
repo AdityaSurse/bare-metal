@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { RevealPromptItem, RevealResponse } from "@/lib/api/types";
 import { getPrisma } from "@/lib/db";
-import { dailyNumber } from "@/lib/scoring";
+import { dailyNumber, resolveTier, type TierIndex } from "@/lib/scoring";
 import { errorResponse } from "@/lib/server/game-service";
 import { getDailyPromptSet } from "@/lib/server/packs";
 
@@ -69,21 +69,29 @@ export async function GET(
 
   const revealPrompts: RevealPromptItem[] = prompts.map((prompt, slot) => {
     const totalPicks = totalByPrompt.get(prompt.id) ?? 0;
-    const top5 = pickStats
-      .filter((p) => p.promptId === prompt.id)
-      .slice(0, 5)
-      .map((stat) => {
-        const answer = prompt.answers.find((a) => a.id === stat.answerId);
-        return {
-          answerId: stat.answerId,
-          display: answer?.display ?? stat.answerId,
-          count: stat.count,
-          pickPct:
-            totalPicks > 0
-              ? Number(((stat.count / totalPicks) * 100).toFixed(1))
-              : 0,
-        };
-      });
+    const promptPickRows = pickStats.filter((p) => p.promptId === prompt.id);
+    const answerPicks: Record<string, number> = {};
+    for (const row of promptPickRows) {
+      answerPicks[row.answerId] = row.count;
+    }
+
+    const top5 = promptPickRows.slice(0, 5).map((stat) => {
+      const answer = prompt.answers.find((a) => a.id === stat.answerId);
+      const tierIndex: TierIndex = answer
+        ? resolveTier(answer, { totalPicks, answerPicks })
+        : 0;
+
+      return {
+        answerId: stat.answerId,
+        display: answer?.display ?? stat.answerId,
+        count: stat.count,
+        pickPct:
+          totalPicks > 0
+            ? Number(((stat.count / totalPicks) * 100).toFixed(1))
+            : 0,
+        tierIndex,
+      };
+    });
 
     return {
       slot,
