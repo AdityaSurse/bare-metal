@@ -152,6 +152,223 @@ img.pixel {
   animation: bm-trail-dot 600ms ease-out forwards;
 }
 
+@keyframes bm-card-slide-down {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bm-input-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  40% {
+    transform: translate3d(5px, 0, 0);
+  }
+  60% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  80% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+@keyframes bm-timer-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-1px, 0, 0);
+  }
+  50% {
+    transform: translate3d(1px, -1px, 0);
+  }
+  75% {
+    transform: translate3d(1px, 1px, 0);
+  }
+}
+
+@keyframes bm-reveal-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translate3d(0, 8px, 0);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes bm-puff {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes bm-ctrl-c-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.92);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -44px, 0) scale(1.06);
+  }
+}
+
+@keyframes bm-page-flip {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-55deg);
+  }
+  55% {
+    opacity: 0.85;
+    transform: perspective(600px) rotateX(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(600px) rotateX(0deg);
+  }
+}
+
+@keyframes bm-scan-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 120%, 0);
+  }
+}
+
+@keyframes bm-errata-glitch {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    filter: none;
+  }
+  20% {
+    transform: translate3d(-4px, 1px, 0);
+    filter: drop-shadow(-3px 0 #ff5c8a);
+  }
+  40% {
+    transform: translate3d(4px, -1px, 0);
+    filter: drop-shadow(3px 0 #5ee7ff);
+  }
+  60% {
+    transform: translate3d(-3px, 0, 0);
+    filter: drop-shadow(-2px 0 #ff5c8a);
+  }
+  80% {
+    transform: translate3d(2px, 1px, 0);
+  }
+}
+
+@keyframes bm-bare-metal-flash {
+  0% {
+    opacity: 0.55;
+  }
+  35% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bm-hud-aberration {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    filter: none;
+  }
+  18% {
+    transform: translate3d(-2px, 0, 0);
+    filter: drop-shadow(-3px 0 #ff5c8a) drop-shadow(3px 0 #5ee7ff);
+  }
+  45% {
+    transform: translate3d(2px, 0, 0);
+    filter: drop-shadow(4px 0 #5ee7ff) drop-shadow(-3px 0 #ff5c8a);
+  }
+  72% {
+    transform: translate3d(-1px, 0, 0);
+    filter: drop-shadow(-2px 0 #ff5c8a) drop-shadow(2px 0 #5ee7ff);
+  }
+}
+
+.bm-card-slide-down {
+  animation: bm-card-slide-down 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bm-input-shake {
+  animation: bm-input-shake 340ms ease-in-out;
+}
+
+.bm-timer-shake {
+  animation: bm-timer-shake 180ms steps(2, end) infinite;
+}
+
+.bm-reveal-pop {
+  animation: bm-reveal-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bm-puff {
+  animation: bm-puff 480ms ease-out forwards;
+}
+
+.bm-ctrl-c-float {
+  animation: bm-ctrl-c-float 900ms ease-out forwards;
+}
+
+.bm-page-flip {
+  animation: bm-page-flip 480ms ease-out forwards;
+}
+
+.bm-scan-sweep {
+  animation: bm-scan-sweep 650ms ease-out forwards;
+}
+
+.bm-errata-glitch {
+  animation: bm-errata-glitch 300ms steps(2, end) 1;
+}
+
+.bm-bare-metal-flash {
+  animation: bm-bare-metal-flash 550ms ease-out forwards;
+}
+
+.bm-hud-aberration {
+  animation: bm-hud-aberration 800ms steps(2, end) 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::after {
     display: none;
@@ -160,7 +377,18 @@ img.pixel {
   .bm-cloud-drift,
   .bm-aberration-flicker,
   .bm-volt-squash,
-  .bm-trail-dot {
+  .bm-trail-dot,
+  .bm-card-slide-down,
+  .bm-input-shake,
+  .bm-timer-shake,
+  .bm-reveal-pop,
+  .bm-puff,
+  .bm-ctrl-c-float,
+  .bm-page-flip,
+  .bm-scan-sweep,
+  .bm-errata-glitch,
+  .bm-bare-metal-flash,
+  .bm-hud-aberration {
     animation: none !important;
   }
 
