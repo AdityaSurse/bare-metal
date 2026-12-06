@@ -1,0 +1,91 @@
+{
+  "id": "test-pack",
+  "name": "E2E Deterministic Test Pack",
+  "description": "Deterministic 7-prompt pack enabled only when TEST_PACK=1.",
+  "prompts": [
+    {
+      "id": "tp-logic",
+      "text": "Name a digital logic gate",
+      "category": "electronics",
+      "zoneHint": 6,
+      "answers": [
+        { "id": "and", "display": "AND gate", "aliases": ["and"], "familiarity": 1 },
+        { "id": "nand", "display": "NAND gate", "aliases": ["nand"], "familiarity": 2 },
+        { "id": "xor", "display": "XOR gate", "aliases": ["xor"], "familiarity": 4 },
+        { "id": "fredkin", "display": "Fredkin gate", "aliases": ["fredkin"], "familiarity": 6 }
+      ]
+    },
+    {
+      "id": "tp-bridge",
+      "text": "Name a bridge type",
+      "category": "civil",
+      "zoneHint": 2,
+      "answers": [
+        { "id": "suspension", "display": "Suspension bridge", "aliases": ["suspension"], "familiarity": 1 },
+        { "id": "truss", "display": "Truss bridge", "aliases": ["truss"], "familiarity": 3 },
+        { "id": "bascule", "display": "Bascule bridge", "aliases": ["bascule"], "familiarity": 4 },
+        { "id": "transporter", "display": "Transporter bridge", "aliases": ["transporter"], "familiarity": 6 },
+        { "id": "stayed", "display": "Cable-stayed bridge", "aliases": ["cable stayed"], "familiarity": 5, "clever": true }
+      ]
+    },
+    {
+      "id": "tp-cycle",
+      "text": "Name a thermodynamic cycle",
+      "category": "mechanical",
+      "zoneHint": 5,
+      "answers": [
+        { "id": "carnot", "display": "Carnot cycle", "aliases": ["carnot"], "familiarity": 1 },
+        { "id": "otto", "display": "Otto cycle", "aliases": ["otto"], "familiarity": 3 },
+        { "id": "brayton", "display": "Brayton cycle", "aliases": ["brayton"], "familiarity": 4 },
+        { "id": "stirling", "display": "Stirling cycle", "aliases": ["stirling"], "familiarity": 5 },
+        { "id": "kalina", "display": "Kalina cycle", "aliases": ["kalina"], "familiarity": 6 }
+      ]
+    },
+    {
+      "id": "tp-isa",
+      "text": "Name a CPU instruction set",
+      "category": "computer",
+      "zoneHint": 4,
+      "answers": [
+        { "id": "x86", "display": "x86", "aliases": ["x86-64"], "familiarity": 1 },
+        { "id": "arm", "display": "ARM", "aliases": ["aarch64"], "familiarity": 2 },
+        { "id": "riscv", "display": "RISC-V", "aliases": ["risc v"], "familiarity": 4 },
+        { "id": "mill", "display": "Mill architecture", "aliases": ["mill"], "familiarity": 6 }
+      ]
+    },
+    {
+      "id": "tp-alloy",
+      "text": "Name an engineering alloy",
+      "category": "materials",
+      "zoneHint": 7,
+      "answers": [
+        { "id": "steel", "display": "Steel", "aliases": ["carbon steel"], "familiarity": 1 },
+        { "id": "brass", "display": "Brass", "aliases": ["yellow brass"], "familiarity": 3 },
+        { "id": "inconel", "display": "Inconel", "aliases": ["inconel 718"], "familiarity": 5 },
+        { "id": "nitinol", "display": "Nitinol", "aliases": ["nickel titanium"], "familiarity": 6 }
+      ]
+    },
+    {
+      "id": "tp-weld",
+      "text": "Name a welding process",
+      "category": "manufacturing",
+      "zoneHint": 3,
+      "answers": [
+        { "id": "mig", "display": "MIG welding", "aliases": ["mig"], "familiarity": 1 },
+        { "id": "tig", "display": "TIG welding", "aliases": ["tig"], "familiarity": 3 },
+        { "id": "friction-stir", "display": "Friction stir welding", "aliases": ["friction stir", "fsw"], "familiarity": 6 }
+      ]
+    },
+    {
+      "id": "tp-semi",
+      "text": "Name a semiconductor material",
+      "category": "electronics",
+      "zoneHint": 8,
+      "answers": [
+        { "id": "silicon", "display": "Silicon", "aliases": ["si"], "familiarity": 1 },
+        { "id": "gan", "display": "Gallium nitride", "aliases": ["gan"], "familiarity": 4 },
+        { "id": "indium-phosphide", "display": "Indium phosphide", "aliases": ["inp"], "familiarity": 6 }
+      ]
+    }
+  ]
+}

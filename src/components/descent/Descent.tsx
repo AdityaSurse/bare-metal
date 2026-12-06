@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DEPTH_MARKERS } from "@/lib/markers";
-import { formatDepth } from "@/lib/scoring";
+import { formatDepth, zoneForDepth } from "@/lib/scoring";
+import { useSettingsStore } from "@/lib/settings/settings";
 import { ZONE_VISUALS } from "@/lib/zones";
 import { DescentParticles } from "./DescentParticles";
 import { DescentVolt } from "./DescentVolt";
@@ -29,7 +30,30 @@ export function Descent({
   surfaceMode = false,
   showVolt = true,
 }: DescentProps) {
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [systemReducedMotion, setSystemReducedMotion] = useState(false);
+  const reducedMotionOverride = useSettingsStore(
+    (s) => s.reducedMotionOverride
+  );
+  const reducedMotion = systemReducedMotion || reducedMotionOverride;
+
+  const currentZoneIndex = useMemo(() => {
+    if (surfaceMode) return 0;
+    return Math.min(8, Math.max(0, zoneForDepth(depthNm).zone - 1));
+  }, [depthNm, surfaceMode]);
+
+  const [maxLoadedZone, setMaxLoadedZone] = useState<number>(currentZoneIndex);
+
+  useEffect(() => {
+    setMaxLoadedZone((prev) => Math.max(prev, currentZoneIndex));
+  }, [currentZoneIndex]);
+
+  // Preload only the immediate next zone SVG as the player descends.
+  useEffect(() => {
+    const nextIdx = currentZoneIndex + 1;
+    if (nextIdx >= ZONE_VISUALS.length) return;
+    const preloader = new window.Image();
+    preloader.src = ZONE_VISUALS[nextIdx].asset;
+  }, [currentZoneIndex]);
 
   const gradientLayerRef = useRef<HTMLDivElement | null>(null);
   const artLayerRef = useRef<HTMLDivElement | null>(null);
@@ -47,7 +71,7 @@ export function Descent({
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(media.matches);
+    const sync = () => setSystemReducedMotion(media.matches);
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
@@ -199,23 +223,30 @@ export function Descent({
         className="absolute inset-x-0 top-0 will-change-transform"
         style={{ height: "900vh" }}
       >
-        {ZONE_VISUALS.map((zone, index) => (
-          <div
-            key={zone.id}
-            className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
-            style={{
-              top: `${50 + index * 85}vh`,
-              width: "min(90vw, 680px)",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={zone.asset}
-              alt=""
-              className="pixel block h-auto w-full opacity-90"
-            />
-          </div>
-        ))}
+        {ZONE_VISUALS.map((zone, index) => {
+          const shouldLoad = index <= maxLoadedZone + 1;
+          return (
+            <div
+              key={zone.id}
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+              style={{
+                top: `${50 + index * 85}vh`,
+                width: "min(90vw, 680px)",
+              }}
+            >
+              {shouldLoad && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={zone.asset}
+                  alt=""
+                  loading={index <= currentZoneIndex + 1 ? "eager" : "lazy"}
+                  decoding="async"
+                  className="pixel block h-auto w-full opacity-90"
+                />
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* 1.15x parallax particles canvas */}

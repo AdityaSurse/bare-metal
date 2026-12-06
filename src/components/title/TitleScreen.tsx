@@ -62,7 +62,7 @@ export function TitleScreen() {
     <main className="relative flex min-h-screen w-full flex-col overflow-x-hidden">
       {/* Upper Sky Hero (above PCB surface) */}
       <section
-        className="relative flex min-h-[54vh] w-full flex-col items-center justify-center px-4 pt-12 pb-16 text-center"
+        className="bm-hero-sky relative flex min-h-[54vh] w-full flex-col items-center justify-center px-4 pt-14 pb-16 text-center"
         style={{
           background:
             "linear-gradient(to bottom, #bfe3ff 0%, #96c8f3 60%, #7fb3e6 100%)",
@@ -127,7 +127,7 @@ export function TitleScreen() {
           THE DAILY TEARDOWN
         </p>
 
-        <p className="relative z-10 mt-3 font-mono text-xs tracking-wider text-[#24456e] sm:text-sm md:text-base">
+        <p className="relative z-10 mt-3 font-mono text-xs tracking-wider text-[#0e1a2e] sm:text-sm md:text-base">
           7 prompts · 25 seconds each · rarer answers sink deeper
         </p>
 

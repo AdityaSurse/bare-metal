@@ -36,14 +36,14 @@ export default function PacksPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pt-16 pb-12 sm:px-6">
-      <div className="mb-6">
+      <PixelPanel className="mb-6" innerClassName="p-4 sm:p-5">
         <p className="font-mono text-[11px] tracking-[0.25em] text-bm-pink uppercase">
           SPECIALIZED STACKS · UNLIMITED RULES
         </p>
         <PixelHeading as="h1" className="mt-1 text-2xl sm:text-3xl">
           THEMED PACKS
         </PixelHeading>
-      </div>
+      </PixelPanel>
 
       {loading && (
         <PixelPanel>

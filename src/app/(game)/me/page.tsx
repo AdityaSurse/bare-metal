@@ -87,7 +87,7 @@ export default function MyTeardownsPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col gap-5 px-4 pt-16 pb-12 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <PixelPanel innerClassName="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div>
           <p className="font-mono text-[11px] tracking-[0.25em] text-bm-pink uppercase">
             PLAYER PROFILE · SYNCED BY ID
@@ -99,11 +99,11 @@ export default function MyTeardownsPage() {
 
         <Link
           href="/play"
-          className="inline-flex min-h-[44px] items-center border-2 border-bm-cyan bg-bm-panel px-4 font-pixel text-xs tracking-wider text-bm-white uppercase transition hover:bg-bm-navy"
+          className="inline-flex min-h-[44px] items-center border-2 border-bm-cyan bg-bm-navy px-4 font-pixel text-xs tracking-wider text-bm-white uppercase transition hover:bg-bm-panel"
         >
           PLAY TODAY →
         </Link>
-      </div>
+      </PixelPanel>
 
       {/* Headline streak & depth stats */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -223,6 +223,8 @@ export default function MyTeardownsPage() {
 
         <div
           data-testid="calendar-strip"
+          role="list"
+          aria-label="Last 30 days by final zone"
           className="grid grid-cols-6 gap-2 sm:grid-cols-10 md:grid-cols-15"
         >
           {calendarDays.map((cell, idx) => {
@@ -238,18 +240,18 @@ export default function MyTeardownsPage() {
             return (
               <div
                 key={idx}
+                role="listitem"
                 title={label}
                 aria-label={label}
                 className="flex aspect-square flex-col items-center justify-center border border-bm-line font-mono text-[10px]"
                 style={{
                   backgroundColor:
                     fill ?? (cell.inLaunchRange ? "#0b1628" : "#050a14"),
-                  color: fill ? "#050a14" : "#6b8aa8",
-                  opacity: cell.inLaunchRange ? 1 : 0.35,
+                  color: fill ? "#050a14" : "#8aa8c7",
                 }}
               >
                 <span className="font-bold">
-                  {cell.inLaunchRange ? cell.dayNum : "·"}
+                  {cell.inLaunchRange ? cell.dayNum : ""}
                 </span>
               </div>
             );

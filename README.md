@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/AdityaSurse/bare-metal/actions/workflows/ci.yml"><img src="https://github.com/AdityaSurse/bare-metal/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Next.js_15-5ee7ff?style=for-the-badge&logo=nextdotjs&logoColor=5ee7ff&labelColor=050a14" alt="Next.js 15" />
   <img src="https://img.shields.io/badge/TypeScript-9b7bff?style=for-the-badge&logo=typescript&logoColor=9b7bff&labelColor=050a14" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Tailwind_v4-3ddc84?style=for-the-badge&logo=tailwindcss&logoColor=3ddc84&labelColor=050a14" alt="Tailwind v4" />
@@ -31,6 +32,10 @@
 
 ## 🔧 How a teardown works
 
+<p align="center">
+  <img src="docs/screenshots/run.gif" width="760" alt="Full 7-prompt Bare Metal teardown run" />
+</p>
+
 1. Open the daily teardown and hit **BEGIN TEARDOWN**.
 2. Read the prompt card as the 25-second timer starts ticking.
 3. Type a single valid answer before the clock hits zero.
@@ -38,6 +43,17 @@
 5. Watch the server score your answer's rarity and assign a tier.
 6. Sink down the abstraction stack by the points you earned.
 7. Repeat across all 7 prompts—700 points reaches Bare Metal at 0.1 nm—then share your run.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/title.png" width="380" alt="Title screen" /><br /><sub>Title screen &amp; PCB surface</sub></td>
+    <td align="center"><img src="docs/screenshots/play.png" width="380" alt="Gameplay prompt screen" /><br /><sub>7-prompt descent HUD</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/results.png" width="380" alt="Teardown results screen" /><br /><sub>Final depth, zone verdict &amp; crowd reveal</sub></td>
+    <td align="center"><img src="docs/screenshots/me.png" width="380" alt="My Teardowns stats page" /><br /><sub>Streaks, zone histogram &amp; 30-day calendar</sub></td>
+  </tr>
+</table>
 
 ```mermaid
 flowchart LR
@@ -67,6 +83,10 @@ flowchart LR
 ```
 
 ## 🏆 The rarity ladder
+
+### How rarity works
+
+Every prompt pairs curated baseline familiarity (`1` = household term, `6` = deep specialist cut) with live crowd pick-rates once a prompt crosses 30 server picks (`totalPicks >= 30`). Your answer resolves to the **less rare** tier between its curated baseline and its live pick share—so an obvious guess stays near the surface while answers that look clever on paper yet get picked by `>= 5%` of players drop into **COPY-PASTED (15 pts)**. Total run points (`0–700`) map logarithmically from `10 µm` down to `0.1 nm` at **Bare Metal**; see [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) for the exact thresholds and depth curve.
 
 <table>
   <tr>
@@ -305,22 +325,55 @@ Silicon & Doping zone
 ## 🗺️ Roadmap
 
 - [x] Phase 1: README, docs, and SVG asset pack
-- [ ] Phase 2: Next.js 15, Tailwind v4, Zustand, and Prisma scaffold
-- [ ] Phase 3: Scoring engine with normalisation, aliases, and live pick rates
-- [ ] Phase 4: Daily and unlimited API routes
-- [ ] Phase 5: 9-zone descent scene and Volt animations
-- [ ] Phase 6: 7-prompt gameplay loop and 25-second timer
-- [ ] Phase 7: Results summary and share card generator
-- [ ] Phase 8: Vitest, Playwright, polish, and Vercel deploy
+- [x] Phase 2: Next.js 15, Tailwind v4, Zustand, and Prisma scaffold
+- [x] Phase 3: Scoring engine with normalisation, aliases, and live pick rates
+- [x] Phase 4: Daily and unlimited API routes
+- [x] Phase 5: 9-zone descent scene and Volt animations
+- [x] Phase 6: 7-prompt gameplay loop and 25-second timer
+- [x] Phase 7: Results summary and share card generator
+- [x] Phase 8: Vitest, Playwright, polish, and Vercel deploy
 
 ## 🚀 Getting started
 
 ```bash
 pnpm install
+cp .env.example .env
+pnpm exec prisma generate
+pnpm exec prisma migrate dev
+pnpm exec prisma db seed
 pnpm dev
 ```
 
-App code lands in Phase 2. See [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) for SVG regeneration details.
+Run checks and tests locally:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm exec tsx scripts/validate-packs.ts
+pnpm test:coverage
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+See [docs/ASSET_GUIDE.md](docs/ASSET_GUIDE.md) for SVG regeneration details.
+
+## ☁️ Deploying to Vercel + Neon Postgres
+
+Local development uses SQLite via [`prisma/schema.prisma`](prisma/schema.prisma). Production uses Neon Postgres via [`prisma/schema.postgres.prisma`](prisma/schema.postgres.prisma) and [`prisma/migrations-postgres`](prisma/migrations-postgres):
+
+1. Import `AdityaSurse/bare-metal` in Vercel.
+2. Set environment variables (see [`.env.example`](.env.example)):
+   - `DATABASE_URL`: Neon Postgres pooled/direct connection string (`postgresql://...?sslmode=require`)
+   - `NEXT_PUBLIC_SITE_URL`: your production Vercel URL (e.g. `https://bare-metal.vercel.app`)
+   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`: optional Upstash Redis REST credentials for distributed rate limiting (falls back to in-memory if unset)
+3. Set the Vercel **Build Command** to switch Prisma to Postgres, apply migrations, and build:
+
+```bash
+cp prisma/schema.postgres.prisma prisma/schema.prisma && rm -rf prisma/migrations && cp -r prisma/migrations-postgres prisma/migrations && pnpm exec prisma generate && pnpm exec prisma migrate deploy && pnpm build
+```
+
+4. Seed the initial announcement against your Postgres database once (`DATABASE_URL="..." pnpm exec prisma db seed`).
 
 ## 🤝 Contributing
 

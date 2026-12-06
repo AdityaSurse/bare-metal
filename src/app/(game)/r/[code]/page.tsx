@@ -116,9 +116,9 @@ export default async function ShareResultPage({
             <p className="font-mono text-[11px] tracking-[0.25em] text-bm-dim uppercase">
               {label}
             </p>
-            <div className="mt-1 font-pixel text-3xl text-bm-cyan sm:text-4xl">
+            <h1 className="mt-1 font-pixel text-3xl text-bm-cyan sm:text-4xl">
               {decoded.depthFormatted}
-            </div>
+            </h1>
             <p className="mt-1 font-mono text-xs font-bold tracking-[0.2em] text-bm-pink uppercase sm:text-sm">
               {decoded.zone.name.toUpperCase()} ZONE
             </p>

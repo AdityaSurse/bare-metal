@@ -12,8 +12,18 @@ import {
   ResultsView,
 } from "@/components/play";
 import { PixelButton, PixelHeading, PixelPanel, Volt } from "@/components/ui";
-import { playBzzt, playTierReveal } from "@/lib/audio/synth";
-import { formatDepth } from "@/lib/scoring";
+import { formatDepth, zoneForDepth } from "@/lib/scoring";
+import { useSettingsStore } from "@/lib/settings/settings";
+import {
+  playBzzt,
+  playResultsJingle,
+  playSinkPress,
+  playTierReveal,
+  playTimerBeep,
+  stopAmbientHum,
+  unlockAudio,
+  updateAmbientHum,
+} from "@/lib/sound";
 import {
   MAX_SUBMIT_RETRIES,
   tierTitleForSpeech,
@@ -87,8 +97,13 @@ export function TeardownSession({
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const announcedTenSecSlotRef = useRef<number | null>(null);
   const timedOutSlotRef = useRef<number | null>(null);
+  const lastBeepKeyRef = useRef<string | null>(null);
   const lastPlayedRevealKeyRef = useRef<string | null>(null);
   const lastPlayedFeedbackAtRef = useRef<number | null>(null);
+  const playedResultsForRunRef = useRef<boolean>(false);
+
+  const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+  const masterVolume = useSettingsStore((s) => s.masterVolume);
 
   // Reset and start run when route mode/runKey/pack/archive changes.
   useEffect(() => {
@@ -96,7 +111,9 @@ export function TeardownSession({
     setDraft("");
     announcedTenSecSlotRef.current = null;
     timedOutSlotRef.current = null;
+    lastBeepKeyRef.current = null;
     lastPlayedRevealKeyRef.current = null;
+    playedResultsForRunRef.current = false;
     void start(mode, runKey, { packId, archiveDay });
   }, [mode, runKey, packId, archiveDay, start, reset]);
 
@@ -149,6 +166,28 @@ export function TeardownSession({
     }
   }, [phase, lastReveal, runKey]);
 
+  useEffect(() => {
+    if (phase === "results" && !playedResultsForRunRef.current) {
+      playedResultsForRunRef.current = true;
+      playResultsJingle();
+    }
+  }, [phase]);
+
+  // Zone-responsive filtered-noise ambient hum during active descent phases.
+  useEffect(() => {
+    const active =
+      (phase === "prompt" || phase === "submitting" || phase === "reveal") &&
+      !paused &&
+      soundEnabled &&
+      masterVolume > 0;
+    const zoneIndex = zoneForDepth(depthNm).zone - 1;
+    updateAmbientHum(zoneIndex, active);
+  }, [phase, paused, depthNm, soundEnabled, masterVolume]);
+
+  useEffect(() => {
+    return () => stopAmbientHum();
+  }, []);
+
   // Wall-clock rAF timer loop.
   useEffect(() => {
     if (phase !== "prompt") return;
@@ -178,6 +217,15 @@ export function TeardownSession({
         ) {
           announcedTenSecSlotRef.current = storeState.slot;
           setLiveAnnouncement("10 seconds left");
+        }
+
+        const secs = Math.ceil(afterMs / 1000);
+        if (secs >= 1 && secs <= 5 && afterMs > 0) {
+          const beepKey = `${storeState.slot}-${secs}`;
+          if (lastBeepKeyRef.current !== beepKey) {
+            lastBeepKeyRef.current = beepKey;
+            playTimerBeep(secs);
+          }
         }
 
         if (afterMs <= 0 && timedOutSlotRef.current !== storeState.slot) {
@@ -250,6 +298,8 @@ export function TeardownSession({
     (text: string) => {
       if (phase !== "prompt") return;
       if (text.trim().length === 0) return;
+      unlockAudio();
+      playSinkPress();
       void submit(text);
     },
     [phase, submit]
@@ -359,6 +409,7 @@ export function TeardownSession({
         {(phase === "prompt" || phase === "submitting" || phase === "reveal") &&
           activePrompt && (
             <div className="flex w-full flex-col items-center">
+              <h1 className="sr-only">{modeBanner}</h1>
               <PromptCard
                 slot={slot}
                 text={activePrompt.text}

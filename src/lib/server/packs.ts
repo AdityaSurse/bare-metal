@@ -11,6 +11,24 @@ import {
 
 let cachedPacks: Pack[] | null = null;
 let cachedPromptMap: Map<string, Prompt> | null = null;
+let cachedTestPack: Pack | null = null;
+
+function isTestPackEnabled(): boolean {
+  return process.env.TEST_PACK === "1";
+}
+
+function getTestPack(): Pack {
+  if (!cachedTestPack) {
+    const filePath = path.resolve(
+      process.cwd(),
+      "tests/fixtures/test-pack.json"
+    );
+    cachedTestPack = PackSchema.parse(
+      JSON.parse(readFileSync(filePath, "utf8"))
+    );
+  }
+  return cachedTestPack;
+}
 
 function loadPacksFromDisk(): Pack[] {
   const packsDir = path.resolve(process.cwd(), "data/packs");
@@ -63,6 +81,9 @@ export function toPublicPrompt(prompt: Prompt, slot: number): PublicPrompt {
 }
 
 export function getDailyPromptSet(dailyNum: number): Prompt[] {
+  if (isTestPackEnabled()) {
+    return getTestPack().prompts.slice(0, 7);
+  }
   const corePacks = getAllPacks().filter((p) => p.id === "core");
   const map = getPromptMap();
   const ids = pickDailyPrompts(dailyNum, corePacks);
@@ -80,6 +101,9 @@ export function getPackById(packId: string): Pack | undefined {
 }
 
 export function getUnlimitedPromptSet(seed: number, packId?: string): Prompt[] {
+  if (isTestPackEnabled() && !packId) {
+    return getTestPack().prompts.slice(0, 7);
+  }
   let pool: Prompt[];
   if (packId) {
     const pack = getPackById(packId);

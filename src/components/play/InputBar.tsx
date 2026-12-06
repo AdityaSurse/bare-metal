@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type FormEvent } from "react";
 import clsx from "clsx";
+import { playKeyTick, unlockAudio } from "@/lib/sound";
 import { PROMPT_DURATION_MS, type FeedbackBanner } from "@/store/game";
 
 export interface InputBarProps {
@@ -174,7 +175,13 @@ export function InputBar({
             data-testid="answer-input"
             type="text"
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => {
+              unlockAudio();
+              if (e.target.value !== value) {
+                playKeyTick();
+              }
+              onChange(e.target.value);
+            }}
             placeholder="type one answer…"
             autoFocus
             autoComplete="off"
@@ -183,7 +190,7 @@ export function InputBar({
             spellCheck={false}
             maxLength={60}
             disabled={disabled}
-            className="w-full bg-transparent px-1 py-2 font-mono text-base text-bm-white placeholder:text-bm-dim/75 focus:outline-none disabled:opacity-60 sm:text-lg"
+            className="w-full bg-transparent px-1 py-2 font-mono text-base text-bm-white placeholder:text-bm-dim focus:outline-none disabled:opacity-60 sm:text-lg"
           />
           <div
             aria-hidden="true"

@@ -39,12 +39,14 @@ export function HamburgerMenu() {
   const [resetNotice, setResetNotice] = useState(false);
 
   const soundEnabled = useSettingsStore((s) => s.soundEnabled);
+  const masterVolume = useSettingsStore((s) => s.masterVolume);
   const crtScanlines = useSettingsStore((s) => s.crtScanlines);
   const reducedMotionOverride = useSettingsStore(
     (s) => s.reducedMotionOverride
   );
   const hydrate = useSettingsStore((s) => s.hydrate);
   const setSoundEnabled = useSettingsStore((s) => s.setSoundEnabled);
+  const setMasterVolume = useSettingsStore((s) => s.setMasterVolume);
   const setCrtScanlines = useSettingsStore((s) => s.setCrtScanlines);
   const setReducedMotionOverride = useSettingsStore(
     (s) => s.setReducedMotionOverride
@@ -218,6 +220,26 @@ export function HamburgerMenu() {
                       checked={soundEnabled}
                       onChange={(e) => setSoundEnabled(e.target.checked)}
                       className="h-4 w-4 accent-[#5ee7ff]"
+                    />
+                  </label>
+
+                  <label className="flex min-h-[44px] flex-col gap-1.5 border border-bm-line bg-bm-bg/50 px-3 py-2 font-mono text-xs text-bm-white">
+                    <div className="flex items-center justify-between">
+                      <span>Master volume</span>
+                      <span className="text-bm-cyan tabular-nums">
+                        {Math.round(masterVolume * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(masterVolume * 100)}
+                      aria-label="Master volume"
+                      onChange={(e) =>
+                        setMasterVolume(Number(e.target.value) / 100)
+                      }
+                      className="w-full accent-[#5ee7ff]"
                     />
                   </label>
 
