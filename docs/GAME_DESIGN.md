@@ -4,7 +4,7 @@ Bare Metal is the daily teardown: a Krillion-style guessing game for engineers.
 
 ## 📜 Rules
 
-1. Each daily teardown consists of **7 prompts** (for example, "Name a logic family").
+1. Each daily teardown consists of **7 prompts** (for example, "Name a type of bridge").
 2. Players have **25 seconds** per prompt to enter **one answer**.
 3. Unknown or invalid guesses are rejected immediately so the player can retry before the timer runs out.
 4. Valid answers are scored on rarity by combining baseline familiarity with live player pick rates.

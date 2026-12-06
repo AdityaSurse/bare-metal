@@ -10,12 +10,16 @@ import {
 } from "@/lib/scoring/schema";
 
 const CATEGORIES: readonly Category[] = [
+  "mechanical",
+  "civil",
+  "electrical",
   "electronics",
-  "cs",
-  "embedded",
-  "semiconductor",
-  "math",
-  "tools",
+  "computer",
+  "chemical",
+  "aerospace",
+  "materials",
+  "manufacturing",
+  "general",
 ];
 
 function makeLargePacks(count: number): Pack[] {
@@ -42,31 +46,24 @@ function makeLargePacks(count: number): Pack[] {
   ];
 }
 
-function loadRealPacks(): Pack[] {
-  const files = ["core.json", "embedded.json", "semiconductor.json"];
-  return files.map((file) => {
-    const raw = readFileSync(
-      path.resolve(process.cwd(), "data/packs", file),
-      "utf8"
-    );
-    return PackSchema.parse(JSON.parse(raw));
-  });
+function loadCorePack(): Pack[] {
+  const raw = readFileSync(
+    path.resolve(process.cwd(), "data/packs/core.json"),
+    "utf8"
+  );
+  return [PackSchema.parse(JSON.parse(raw))];
 }
 
 describe("daily picker", () => {
   it("computes dailyNumber from 2026-12-05 in Asia/Kolkata timezone", () => {
-    // 2026-12-05 00:01 IST = 2026-12-04T18:31:00Z -> Day 1
     expect(dailyNumber(new Date("2026-12-04T18:31:00Z"))).toBe(1);
-    // 2026-12-05 23:59 IST = 2026-12-05T18:29:00Z -> Day 1
     expect(dailyNumber(new Date("2026-12-05T18:29:00Z"))).toBe(1);
-    // 2026-12-06 00:00 IST = 2026-12-05T18:30:00Z -> Day 2
     expect(dailyNumber(new Date("2026-12-05T18:30:00Z"))).toBe(2);
-    // 2026-12-15 IST -> Day 11
     expect(dailyNumber(new Date("2026-12-15T10:00:00+05:30"))).toBe(11);
   });
 
-  it("is deterministic for the same dailyNumber and seed packs", () => {
-    const packs = loadRealPacks();
+  it("is deterministic for the same dailyNumber using core.json", () => {
+    const packs = loadCorePack();
     const runA = pickDailyPrompts(42, packs);
     const runB = pickDailyPrompts(42, packs);
 
