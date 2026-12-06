@@ -84,7 +84,7 @@ export function PlayHud({
   return (
     <header
       className={clsx(
-        "relative z-30 mx-auto w-full max-w-4xl px-3 pt-3 sm:px-6 sm:pt-4",
+        "relative z-30 mx-auto w-full max-w-4xl px-3 pt-16 sm:px-16 sm:pt-4",
         aberrate && "bm-hud-aberration"
       )}
     >

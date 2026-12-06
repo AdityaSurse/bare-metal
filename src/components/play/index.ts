@@ -10,3 +10,5 @@ export { PromptCard } from "./PromptCard";
 export type { PromptCardProps } from "./PromptCard";
 export { ResultsView } from "./ResultsView";
 export type { ResultsViewProps } from "./ResultsView";
+export { TeardownSession } from "./TeardownSession";
+export type { TeardownSessionProps } from "./TeardownSession";

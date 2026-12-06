@@ -4,12 +4,18 @@ import { create } from "zustand";
 import {
   ApiClientError,
   finishDaily,
+  getArchiveDay,
   getDaily,
   getUnlimited,
   startDaily,
   submitDaily,
   submitUnlimited,
 } from "@/lib/api/client";
+import {
+  PLAYER_STORAGE_KEY,
+  getOrCreateStoredPlayerId,
+  recordDailyResult,
+} from "@/lib/player/profile";
 import type {
   BestAnswerSummary,
   GuessSummaryItem,
@@ -74,7 +80,7 @@ interface PersistedDailyState {
 export const PROMPT_DURATION_MS = 25_000;
 export const MAX_SUBMIT_RETRIES = 3;
 export const GAME_STORAGE_KEY = "bm:game:v1";
-export const PLAYER_STORAGE_KEY = "bm:player:v1";
+export { PLAYER_STORAGE_KEY };
 
 const ALLOWED_TRANSITIONS: Record<GamePhase, readonly GamePhase[]> = {
   idle: ["loading"],
@@ -96,16 +102,7 @@ function logTransition(from: GamePhase, to: GamePhase): void {
 }
 
 export function getOrCreatePlayerId(): string {
-  if (typeof window === "undefined") {
-    return "00000000-0000-4000-8000-000000000000";
-  }
-  const existing = window.localStorage.getItem(PLAYER_STORAGE_KEY);
-  if (existing && existing.length >= 32) {
-    return existing;
-  }
-  const generated = window.crypto.randomUUID();
-  window.localStorage.setItem(PLAYER_STORAGE_KEY, generated);
-  return generated;
+  return getOrCreateStoredPlayerId();
 }
 
 function readPersistedDaily(): PersistedDailyState | null {
@@ -198,10 +195,17 @@ function buildLocalSummary(
   };
 }
 
+export interface StartRunOptions {
+  packId?: string | null;
+  archiveDay?: number | null;
+}
+
 export interface GameStoreState {
   phase: GamePhase;
   mode: GameMode;
   runKey: string;
+  packId: string | null;
+  archiveDay: number | null;
   dailyNumber: number | null;
   prompts: PublicPrompt[];
   slot: number;
@@ -218,7 +222,11 @@ export interface GameStoreState {
   error: string | null;
   playerId: string | null;
 
-  start: (mode: GameMode, runKey: string) => Promise<void>;
+  start: (
+    mode: GameMode,
+    runKey: string,
+    options?: StartRunOptions
+  ) => Promise<void>;
   beginPrompt: () => void;
   submit: (text: string) => Promise<void>;
   retrySubmit: () => Promise<void>;
@@ -292,6 +300,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
               slot: state.slot,
               guess: guessText,
               clientElapsedMs: elapsedMs,
+              ...(state.archiveDay ? { archive: true } : {}),
+              ...(state.packId ? { pack: state.packId } : {}),
             });
 
       if (res.status !== "scored" && res.status !== "timeout") {
@@ -379,6 +389,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     phase: "idle",
     mode: "daily",
     runKey: "1",
+    packId: null,
+    archiveDay: null,
     dailyNumber: null,
     prompts: [],
     slot: 0,
@@ -395,7 +407,7 @@ export const useGameStore = create<GameStoreState>((set, get) => {
     error: null,
     playerId: null,
 
-    start: async (mode, runKey) => {
+    start: async (mode, runKey, options) => {
       const current = get().phase;
       if (
         current !== "idle" &&
@@ -406,11 +418,16 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         return;
       }
 
+      const packId = options?.packId ?? null;
+      const archiveDay = options?.archiveDay ?? null;
+
       const playerId = getOrCreatePlayerId();
       if (
         !transition("loading", {
           mode,
           runKey,
+          packId,
+          archiveDay,
           playerId,
           error: null,
           feedback: null,
@@ -434,6 +451,17 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           if (startRes.alreadyPlayed) {
             clearPersistedDaily();
             useDescentStore.getState().setDepthNm(startRes.summary.depthNm);
+
+            recordDailyResult(
+              {
+                dailyNumber:
+                  startRes.summary.dailyNumber ?? dailyRes.dailyNumber,
+                score: startRes.summary.score,
+                depthNm: startRes.summary.depthNm,
+                zone: startRes.summary.zone.zone,
+              },
+              dailyRes.dailyNumber
+            );
 
             const restored = emptyGuesses();
             for (const g of startRes.summary.guesses) {
@@ -505,9 +533,26 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           return;
         }
 
-        // Unlimited mode
+        // Unlimited mode (random seed, themed pack, or archived daily)
+        if (archiveDay) {
+          const archiveRes = await getArchiveDay(archiveDay);
+          useDescentStore.getState().setDepthNm(10000);
+
+          transition("intro", {
+            runKey: String(archiveRes.dailyNumber),
+            dailyNumber: null,
+            prompts: archiveRes.prompts,
+            guesses: emptyGuesses(),
+            score: 0,
+            depthNm: 10000,
+            slot: 0,
+            timeLeftMs: PROMPT_DURATION_MS,
+          });
+          return;
+        }
+
         const seed = Number(runKey) || 1;
-        const unlimitedRes = await getUnlimited(seed);
+        const unlimitedRes = await getUnlimited(seed, packId ?? undefined);
         useDescentStore.getState().setDepthNm(10000);
 
         transition("intro", {
@@ -647,6 +692,17 @@ export const useGameStore = create<GameStoreState>((set, get) => {
           const summary = await finishDaily({ playerId });
           clearPersistedDaily();
           useDescentStore.getState().setDepthNm(summary.depthNm);
+          if (summary.dailyNumber !== undefined) {
+            recordDailyResult(
+              {
+                dailyNumber: summary.dailyNumber,
+                score: summary.score,
+                depthNm: summary.depthNm,
+                zone: summary.zone.zone,
+              },
+              summary.dailyNumber
+            );
+          }
           transition("results", {
             summary,
             score: summary.score,
@@ -693,6 +749,8 @@ export const useGameStore = create<GameStoreState>((set, get) => {
         phase: "idle",
         mode: "daily",
         runKey: "1",
+        packId: null,
+        archiveDay: null,
         dailyNumber: null,
         prompts: [],
         slot: 0,

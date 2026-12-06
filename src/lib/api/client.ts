@@ -7,6 +7,7 @@ import type {
   FinishDailyRequest,
   FinishDailyResponse,
   PacksResponse,
+  PlayerStatsResponse,
   RevealResponse,
   StartDailyRequest,
   StartDailyResponse,
@@ -80,13 +81,17 @@ export function finishDaily(
   });
 }
 
-export function getUnlimited(seed: number): Promise<UnlimitedResponse> {
-  return requestJson<UnlimitedResponse>(`/api/unlimited/${seed}`);
+export function getUnlimited(
+  seed: number,
+  pack?: string
+): Promise<UnlimitedResponse> {
+  const query = pack ? `?${new URLSearchParams({ pack }).toString()}` : "";
+  return requestJson<UnlimitedResponse>(`/api/unlimited/${seed}${query}`);
 }
 
 export function submitUnlimited(
   seed: number,
-  body: SubmitGuessRequest & { archive?: boolean }
+  body: SubmitGuessRequest & { archive?: boolean; pack?: string }
 ): Promise<SubmitGuessResponse> {
   return requestJson<SubmitGuessResponse>(`/api/unlimited/${seed}/submit`, {
     method: "POST",
@@ -116,4 +121,8 @@ export function getPacks(): Promise<PacksResponse> {
 
 export function getAnnouncement(): Promise<AnnouncementResponse> {
   return requestJson<AnnouncementResponse>("/api/announcements/current");
+}
+
+export function getPlayerStats(playerId: string): Promise<PlayerStatsResponse> {
+  return requestJson<PlayerStatsResponse>(`/api/player/${playerId}`);
 }

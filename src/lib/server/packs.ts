@@ -15,13 +15,20 @@ let cachedPromptMap: Map<string, Prompt> | null = null;
 function loadPacksFromDisk(): Pack[] {
   const packsDir = path.resolve(process.cwd(), "data/packs");
   const files = readdirSync(packsDir)
-    .filter((f) => f.endsWith(".json"))
+    .filter((f) => f.endsWith(".json") && !f.includes(" "))
     .sort();
 
-  return files.map((file) => {
+  const seenIds = new Set<string>();
+  const loaded: Pack[] = [];
+  for (const file of files) {
     const raw = readFileSync(path.join(packsDir, file), "utf8");
-    return PackSchema.parse(JSON.parse(raw));
-  });
+    const parsed = PackSchema.parse(JSON.parse(raw));
+    if (!seenIds.has(parsed.id)) {
+      seenIds.add(parsed.id);
+      loaded.push(parsed);
+    }
+  }
+  return loaded;
 }
 
 export function getAllPacks(): Pack[] {
@@ -68,9 +75,22 @@ export function getDailyPromptSet(dailyNum: number): Prompt[] {
   });
 }
 
-export function getUnlimitedPromptSet(seed: number): Prompt[] {
-  const map = getPromptMap();
-  const pool = Array.from(map.values());
+export function getPackById(packId: string): Pack | undefined {
+  return getAllPacks().find((p) => p.id === packId);
+}
+
+export function getUnlimitedPromptSet(seed: number, packId?: string): Prompt[] {
+  let pool: Prompt[];
+  if (packId) {
+    const pack = getPackById(packId);
+    if (!pack) {
+      return [];
+    }
+    pool = [...pack.prompts];
+  } else {
+    pool = Array.from(getPromptMap().values());
+  }
+
   const rng = mulberry32(seed >>> 0);
   const copy = [...pool];
   for (let i = copy.length - 1; i > 0; i--) {
