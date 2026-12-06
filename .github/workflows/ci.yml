@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DATABASE_URL: "file:./dev.db"
+      DATABASE_URL: "file:./ci.db"
       NEXT_PUBLIC_SITE_URL: "http://127.0.0.1:3100"
 
     steps:
@@ -21,15 +21,23 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client & prepare CI SQLite database
+        run: |
+          pnpm prisma generate
+          pnpm prisma migrate deploy
+          pnpm prisma db seed
 
       - name: Lint
         run: pnpm lint
@@ -40,14 +48,8 @@ jobs:
       - name: Validate prompt packs
         run: pnpm exec tsx scripts/validate-packs.ts
 
-      - name: Unit tests with coverage
+      - name: Unit & integration tests with coverage
         run: pnpm exec vitest run --coverage
-
-      - name: Prepare SQLite database & seed
-        run: |
-          pnpm exec prisma generate
-          pnpm exec prisma migrate deploy
-          pnpm exec prisma db seed
 
       - name: Build production app
         run: pnpm build
