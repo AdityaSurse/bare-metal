@@ -25,6 +25,7 @@ const HEX_SAMPLES = [
 ];
 
 const PARTICLE_COUNT = 90;
+const FRAME_INTERVAL_MS = 1000 / 60;
 
 export interface DescentParticlesProps {
   cameraYRef: MutableRefObject<number>;
@@ -65,19 +66,24 @@ export function DescentParticles({
 
     resize();
 
-    const particles: Particle[] = Array.from(
-      { length: PARTICLE_COUNT },
-      (_, i) => ({
-        x: ((i * 97.3) % 1) * width || Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() * 0.5 + 0.25) * (i % 2 === 0 ? 1 : -1),
-        vy: Math.random() * 0.6 + 0.25,
-        size: (i % 3) + 2,
-        phase: Math.random() * Math.PI * 2,
-        hex: HEX_SAMPLES[i % HEX_SAMPLES.length],
-        colorIndex: i % 3,
-      })
-    );
+    const isLowEndDevice =
+      typeof navigator !== "undefined" &&
+      typeof navigator.hardwareConcurrency === "number" &&
+      navigator.hardwareConcurrency <= 4;
+    const count = isLowEndDevice
+      ? Math.floor(PARTICLE_COUNT / 2)
+      : PARTICLE_COUNT;
+
+    const particles: Particle[] = Array.from({ length: count }, (_, i) => ({
+      x: ((i * 97.3) % 1) * width || Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() * 0.5 + 0.25) * (i % 2 === 0 ? 1 : -1),
+      vy: Math.random() * 0.6 + 0.25,
+      size: (i % 3) + 2,
+      phase: Math.random() * Math.PI * 2,
+      hex: HEX_SAMPLES[i % HEX_SAMPLES.length],
+      colorIndex: i % 3,
+    }));
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -100,8 +106,14 @@ export function DescentParticles({
         return;
       }
 
-      const dt = Math.min((now - lastTime) / 16.6667, 2.5);
-      lastTime = now;
+      const elapsed = now - lastTime;
+      if (elapsed < FRAME_INTERVAL_MS - 0.5) {
+        rafId = window.requestAnimationFrame(renderFrame);
+        return;
+      }
+
+      const dt = Math.min(elapsed / 16.6667, 2.5);
+      lastTime = now - (elapsed % FRAME_INTERVAL_MS);
 
       const camY = cameraYRef.current;
       const deltaCameraY = camY - lastCameraY;

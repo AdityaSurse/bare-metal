@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { ASSETS } from "@/lib/assets";
+import { useSettingsStore } from "@/lib/settings/settings";
 
 export interface VoltProps {
   size?: number;
@@ -12,7 +13,7 @@ export interface VoltProps {
 
 /**
  * Animated Volt mascot alternating between idle frames every 400 ms with a 6px bob.
- * Falls back to static frame 1 when prefers-reduced-motion is enabled.
+ * Falls back to static frame 1 when prefers-reduced-motion or override is enabled.
  */
 export function Volt({
   size = 96,
@@ -20,12 +21,16 @@ export function Volt({
   alt = "Volt the electron mascot",
 }: VoltProps) {
   const [frame, setFrame] = useState<0 | 1>(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [systemReducedMotion, setSystemReducedMotion] = useState(false);
+  const reducedMotionOverride = useSettingsStore(
+    (s) => s.reducedMotionOverride
+  );
+  const reducedMotion = systemReducedMotion || reducedMotionOverride;
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion = () => {
-      setReducedMotion(media.matches);
+      setSystemReducedMotion(media.matches);
       if (media.matches) {
         setFrame(0);
       }
@@ -38,6 +43,7 @@ export function Volt({
 
   useEffect(() => {
     if (reducedMotion) {
+      setFrame(0);
       return;
     }
 

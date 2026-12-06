@@ -243,12 +243,12 @@ export function ResultsView({
                 ? `${headerKicker} · ALREADY PLAYED`
                 : headerKicker}
             </p>
-            <div
+            <h1
               data-testid="results-depth"
               className="mt-1 font-pixel text-3xl text-bm-cyan sm:text-4xl"
             >
               {summary.depthFormatted}
-            </div>
+            </h1>
             <p className="mt-1 font-mono text-xs font-bold tracking-[0.22em] text-bm-pink uppercase sm:text-sm">
               {summary.zone.name.toUpperCase()} ZONE
             </p>

@@ -39,6 +39,11 @@ export const viewport: Viewport = {
   themeColor: "#050a14",
 };
 
+const CRITICAL_TITLE_CSS = `
+html,body{background:#050a14;color:#e8f4ff;margin:0;min-height:100%;}
+.bm-hero-sky{background:linear-gradient(to bottom,#bfe3ff 0%,#96c8f3 60%,#7fb3e6 100%);}
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -49,6 +54,12 @@ export default function RootLayout({
       lang="en"
       className={`${silkscreen.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <style
+          id="bm-critical-css"
+          dangerouslySetInnerHTML={{ __html: CRITICAL_TITLE_CSS }}
+        />
+      </head>
       <body className="bg-bm-bg text-bm-white antialiased selection:bg-bm-cyan selection:text-bm-bg">
         {children}
       </body>

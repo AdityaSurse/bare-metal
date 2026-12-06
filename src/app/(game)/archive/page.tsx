@@ -69,7 +69,10 @@ export default function ArchivePage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pt-16 pb-12 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <PixelPanel
+        className="mb-6"
+        innerClassName="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"
+      >
         <div>
           <p className="font-mono text-[11px] tracking-[0.25em] text-bm-pink uppercase">
             UNLIMITED RULES · REPLAY PAST DAYS
@@ -81,11 +84,11 @@ export default function ArchivePage() {
 
         <Link
           href="/play"
-          className="inline-flex min-h-[44px] items-center border-2 border-bm-cyan bg-bm-panel px-4 font-pixel text-xs tracking-wider text-bm-white uppercase transition hover:bg-bm-navy"
+          className="inline-flex min-h-[44px] items-center border-2 border-bm-cyan bg-bm-navy px-4 font-pixel text-xs tracking-wider text-bm-white uppercase transition hover:bg-bm-panel"
         >
           TODAY #{String(todayNum).padStart(3, "0")} →
         </Link>
-      </div>
+      </PixelPanel>
 
       {loading && (
         <PixelPanel>
