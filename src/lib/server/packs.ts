@@ -56,9 +56,9 @@ export function toPublicPrompt(prompt: Prompt, slot: number): PublicPrompt {
 }
 
 export function getDailyPromptSet(dailyNum: number): Prompt[] {
-  const packs = getAllPacks();
+  const corePacks = getAllPacks().filter((p) => p.id === "core");
   const map = getPromptMap();
-  const ids = pickDailyPrompts(dailyNum, packs);
+  const ids = pickDailyPrompts(dailyNum, corePacks);
   return ids.map((id) => {
     const prompt = map.get(id);
     if (!prompt) {

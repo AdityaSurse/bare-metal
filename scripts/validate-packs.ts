@@ -4,6 +4,7 @@ import { normalise } from "../src/lib/scoring/normalise";
 import { PackSchema, type Pack } from "../src/lib/scoring/schema";
 
 const MIN_ANSWERS_PER_PROMPT = 35;
+const CORE_MAX_PROMPTS_PER_CATEGORY = 5;
 
 export interface PackSummary {
   file: string;
@@ -11,11 +12,13 @@ export interface PackSummary {
   name: string;
   promptCount: number;
   answerCount: number;
+  categoryCounts: Record<string, number>;
 }
 
 function validateSinglePack(file: string, raw: unknown): PackSummary {
   const pack: Pack = PackSchema.parse(raw);
   const promptIds = new Set<string>();
+  const categoryCounts: Record<string, number> = {};
   let totalAnswers = 0;
 
   for (const prompt of pack.prompts) {
@@ -23,6 +26,9 @@ function validateSinglePack(file: string, raw: unknown): PackSummary {
       throw new Error(`${file}: duplicate prompt id "${prompt.id}"`);
     }
     promptIds.add(prompt.id);
+
+    categoryCounts[prompt.category] =
+      (categoryCounts[prompt.category] ?? 0) + 1;
 
     if (prompt.answers.length < MIN_ANSWERS_PER_PROMPT) {
       throw new Error(
@@ -67,12 +73,23 @@ function validateSinglePack(file: string, raw: unknown): PackSummary {
     totalAnswers += prompt.answers.length;
   }
 
+  if (file === "core.json" || pack.id === "core") {
+    for (const [category, count] of Object.entries(categoryCounts)) {
+      if (count > CORE_MAX_PROMPTS_PER_CATEGORY) {
+        throw new Error(
+          `${file}: category "${category}" has ${count} prompts (max ${CORE_MAX_PROMPTS_PER_CATEGORY})`
+        );
+      }
+    }
+  }
+
   return {
     file,
     id: pack.id,
     name: pack.name,
     promptCount: pack.prompts.length,
     answerCount: totalAnswers,
+    categoryCounts,
   };
 }
 
@@ -96,8 +113,12 @@ function main(): void {
 
   console.log("Pack validation passed:");
   for (const summary of summaries) {
+    const cats = Object.entries(summary.categoryCounts)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([cat, count]) => `${cat}:${count}`)
+      .join(", ");
     console.log(
-      `  - ${summary.name} (${summary.file}): ${summary.promptCount} prompts, ${summary.answerCount} answers`
+      `  - ${summary.name} (${summary.file}): ${summary.promptCount} prompts, ${summary.answerCount} answers [${cats}]`
     );
   }
 }

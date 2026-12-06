@@ -101,7 +101,7 @@ export default function StyleGuidePage() {
               BARE METAL
             </PixelHeading>
             <PixelHeading as="h4" className="text-xl text-bm-cyan">
-              NAME A LOGIC FAMILY
+              NAME A TYPE OF BRIDGE
             </PixelHeading>
           </PixelPanel>
           <PixelPanel innerClassName="flex flex-col gap-3">

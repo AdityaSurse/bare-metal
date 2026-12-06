@@ -565,7 +565,7 @@ save("button-begin-teardown.svg", start_button())
 def prompt_card(W=520, H=150):
     b = [f'<rect x="2" y="2" width="{W-4}" height="{H-4}" fill="{C["panel"]}" stroke="{C["line"]}" stroke-width="3" opacity=".96"/>',
          mono("PROMPT 4 OF 7", 26, 36, 11, C["pink"], ls=3)]
-    t, _ = ptext("NAME A LOGIC FAMILY", 26, 56, 4)
+    t, _ = ptext("NAME A TYPE OF BRIDGE", 26, 56, 4, C["white"])
     b.append(t)
     b.append(mono("▼ rarer answers sink deeper ▼", 26, 122, 12, C["dim"]))
     return svg(W, H, "".join(b))
@@ -576,18 +576,18 @@ def _pt(s, x, y, px, col=None):
 def prompt_card(W=520, H=150):
     b = [f'<rect x="2" y="2" width="{W-4}" height="{H-4}" fill="{C["panel"]}" stroke="{C["line"]}" stroke-width="3" opacity=".96"/>',
          mono("PROMPT 4 OF 7", 26, 36, 11, C["pink"], ls=3),
-         _pt("NAME A LOGIC FAMILY", 26, 56, 4),
+         _pt("NAME A TYPE OF BRIDGE", 26, 58, 3.5),
          mono("▼ rarer answers sink deeper ▼", 26, 122, 12, C["dim"])]
     return svg(W, H, "".join(b))
 save("prompt-card.svg", prompt_card())
 
 def answer_reveal(W=520, H=70):
-    b = [f'<rect x="0" y="34" width="{W}" height="2" fill="{C["pink"]}" opacity=".5" stroke-dasharray="6 6"/>']
+    b = [f'<rect x="0" y="34" width="{W}" height="2" fill="{C["amber"]}" opacity=".5" stroke-dasharray="6 6"/>']
     for x in range(0, W, 12):
-        b.append(f'<rect x="{x}" y="34" width="6" height="2" fill="{C["pink"]}"/>')
+        b.append(f'<rect x="{x}" y="34" width="6" height="2" fill="{C["amber"]}"/>')
     b.append(f'<rect x="90" y="12" width="210" height="46" fill="{C["panel"]}" stroke="{C["line"]}" stroke-width="2"/>')
-    b.append(mono('“ECL” ▼', 195, 42, 18, C["pink"], "middle", weight="700"))
-    b.append(mono("ERRATA · 85", W - 10, 30, 12, C["pink"], "end", ls=1.5))
+    b.append(mono("“BASCULE” ▼", 195, 42, 18, C["amber"], "middle", weight="700"))
+    b.append(mono("DATASHEET · 60", W - 10, 30, 12, C["amber"], "end", ls=1.5))
     return svg(W, H, "".join(b))
 save("answer-reveal.svg", answer_reveal())
 

@@ -2,47 +2,47 @@ import { describe, expect, it } from "vitest";
 import { damerauLevenshtein, matchAnswer } from "@/lib/scoring/match";
 import type { Prompt } from "@/lib/scoring/schema";
 
-const SAMPLE_PROMPT: Prompt = {
-  id: "test-prompt",
-  text: "Name a test item",
-  category: "electronics",
-  zoneHint: 6,
+const BRIDGE_PROMPT: Prompt = {
+  id: "bridge-type",
+  text: "Name a type of bridge",
+  category: "civil",
+  zoneHint: 2,
   answers: [
     {
-      id: "ttl",
-      display: "TTL",
-      aliases: ["transistor-transistor logic"],
+      id: "beam",
+      display: "Beam bridge",
+      aliases: ["beam", "girder bridge"],
       familiarity: 1,
     },
     {
-      id: "cmos",
-      display: "CMOS",
-      aliases: ["74hc"],
-      familiarity: 1,
-    },
-    {
-      id: "verilog",
-      display: "Verilog",
-      aliases: ["ieee 1364"],
+      id: "truss",
+      display: "Truss bridge",
+      aliases: ["truss"],
       familiarity: 2,
     },
     {
-      id: "microkernel",
-      display: "Microkernel",
-      aliases: [],
+      id: "cable-stayed",
+      display: "Cable-stayed bridge",
+      aliases: ["cable-stayed", "cable stayed"],
+      familiarity: 2,
+    },
+    {
+      id: "cantilever",
+      display: "Cantilever bridge",
+      aliases: ["cantilever"],
+      familiarity: 3,
+    },
+    {
+      id: "bascule",
+      display: "Bascule bridge",
+      aliases: ["bascule", "drawbridge"],
       familiarity: 4,
     },
     {
-      id: "bandpass",
-      display: "Bandpass",
-      aliases: [],
-      familiarity: 2,
-    },
-    {
-      id: "bandstop",
-      display: "Bandstop",
-      aliases: [],
-      familiarity: 2,
+      id: "extradosed",
+      display: "Extradosed bridge",
+      aliases: ["extradosed"],
+      familiarity: 6,
     },
   ],
 };
@@ -51,70 +51,60 @@ describe("damerauLevenshtein", () => {
   it("computes insertions, deletions, substitutions, and transpositions", () => {
     expect(damerauLevenshtein("", "abc")).toBe(3);
     expect(damerauLevenshtein("abc", "")).toBe(3);
-    expect(damerauLevenshtein("cmos", "cmso")).toBe(1);
-    expect(damerauLevenshtein("verilog", "verlog")).toBe(1);
+    expect(damerauLevenshtein("beam", "baem")).toBe(1);
+    expect(damerauLevenshtein("bascule", "basucle")).toBe(1);
   });
 });
 
 describe("matchAnswer", () => {
   it("matches exact display and alias inputs without typo flag", () => {
-    expect(matchAnswer(SAMPLE_PROMPT, "  The TTL ")).toEqual({
+    expect(matchAnswer(BRIDGE_PROMPT, "  The  Truss ")).toEqual({
       kind: "match",
-      answerId: "ttl",
+      answerId: "truss",
       viaTypo: false,
     });
-    expect(matchAnswer(SAMPLE_PROMPT, "74HC")).toEqual({
+    expect(matchAnswer(BRIDGE_PROMPT, "cable-stayed")).toEqual({
       kind: "match",
-      answerId: "cmos",
+      answerId: "cable-stayed",
       viaTypo: false,
     });
-    expect(
-      matchAnswer(
-        SAMPLE_PROMPT,
-        "Transistor Coupled? No transistor-transistor logic"
-      )
-    ).toEqual({ kind: "none" });
-    expect(matchAnswer(SAMPLE_PROMPT, "transistor coupled")).toEqual({
+    expect(matchAnswer(BRIDGE_PROMPT, "Golden Gate")).toEqual({
       kind: "none",
     });
   });
 
   it("allows 0 edits for <= 4 chars, 1 edit for 5-8 chars, and 2 edits for 9+ chars", () => {
-    // 4-char answer: 1 edit rejected
-    expect(matchAnswer(SAMPLE_PROMPT, "cmso")).toEqual({ kind: "none" });
-    expect(matchAnswer(SAMPLE_PROMPT, "ttlx")).toEqual({ kind: "none" });
+    // 4-char alias ("beam"): 1 edit rejected
+    expect(matchAnswer(BRIDGE_PROMPT, "baem")).toEqual({ kind: "none" });
+    expect(matchAnswer(BRIDGE_PROMPT, "beamx")).toEqual({ kind: "none" });
 
-    // 7-char answer ("verilog"): 1 edit accepted, 2 edits rejected
-    expect(matchAnswer(SAMPLE_PROMPT, "verilo")).toEqual({
+    // 7-char alias ("bascule"): 1 edit accepted, 2 edits rejected
+    expect(matchAnswer(BRIDGE_PROMPT, "basucle")).toEqual({
       kind: "match",
-      answerId: "verilog",
+      answerId: "bascule",
       viaTypo: true,
     });
-    expect(matchAnswer(SAMPLE_PROMPT, "verilogx")).toEqual({
+    expect(matchAnswer(BRIDGE_PROMPT, "basculex")).toEqual({
       kind: "match",
-      answerId: "verilog",
+      answerId: "bascule",
       viaTypo: true,
     });
-    expect(matchAnswer(SAMPLE_PROMPT, "verlo")).toEqual({ kind: "none" });
+    expect(matchAnswer(BRIDGE_PROMPT, "bascl")).toEqual({ kind: "none" });
 
-    // 11-char answer ("microkernel"): 2 edits accepted, 3 edits rejected
-    expect(matchAnswer(SAMPLE_PROMPT, "mircokernl")).toEqual({
+    // 10-char alias ("cantilever"): 2 edits accepted, 3 edits rejected
+    expect(matchAnswer(BRIDGE_PROMPT, "cnatilevr")).toEqual({
       kind: "match",
-      answerId: "microkernel",
+      answerId: "cantilever",
       viaTypo: true,
     });
-    expect(matchAnswer(SAMPLE_PROMPT, "mikokernx")).toEqual({ kind: "none" });
+    expect(matchAnswer(BRIDGE_PROMPT, "cantxxxver")).toEqual({ kind: "none" });
   });
 
   it("returns ambiguous when two answers are equally close by typo", () => {
-    // "bandtosp" -> 1 edit? "bandpass" vs "bandstop":
-    // "bandsxop" vs "bandstop" (dist 1), wait let's construct distance 1 to both?
-    // "band" + "pass" vs "band" + "stop": distance 1 from "bandsap"?? No:
-    // Use a prompt with two 6-letter words 2 apart, e.g. "server" & "sender", guess "senver".
     const tiePrompt: Prompt = {
       id: "tie",
       text: "Tie prompt",
-      category: "cs",
+      category: "computer",
       zoneHint: 1,
       answers: [
         { id: "server", display: "Server", aliases: [], familiarity: 1 },
@@ -126,7 +116,7 @@ describe("matchAnswer", () => {
   });
 
   it("returns none for empty or punctuation-only input", () => {
-    expect(matchAnswer(SAMPLE_PROMPT, "   ")).toEqual({ kind: "none" });
-    expect(matchAnswer(SAMPLE_PROMPT, "???")).toEqual({ kind: "none" });
+    expect(matchAnswer(BRIDGE_PROMPT, "   ")).toEqual({ kind: "none" });
+    expect(matchAnswer(BRIDGE_PROMPT, "???")).toEqual({ kind: "none" });
   });
 });

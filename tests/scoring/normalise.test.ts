@@ -9,23 +9,24 @@ describe("normalise", () => {
     expect(normalise("8.3")).toBe("8.3");
   });
 
-  it("converts superscript 2 and micro sign", () => {
+  it("converts subscript/superscript 2 and micro sign", () => {
+    expect(normalise("H₂O")).toBe("h2o");
     expect(normalise("I²L")).toBe("i2l");
-    expect(normalise("µC/OS-II")).toBe("uc os ii");
-    expect(normalise("10 μm")).toBe("10 um");
+    expect(normalise("10 µm")).toBe("10 um");
   });
 
-  it("strips accents, collapses whitespace, and drops leading articles", () => {
-    expect(normalise("  The  TTL ")).toBe("ttl");
-    expect(normalise("A  CMOS")).toBe("cmos");
-    expect(normalise("an FPGA")).toBe("fpga");
+  it("strips accents and apostrophes, collapses whitespace, and drops leading articles", () => {
+    expect(normalise("Hooke's law")).toBe("hookes law");
+    expect(normalise("  The  Truss ")).toBe("truss");
+    expect(normalise("A  Suspension")).toBe("suspension");
+    expect(normalise("an Arch")).toBe("arch");
     expect(normalise("Bélády's MIN")).toBe("beladys min");
   });
 
   it("converts separators -, _, / to spaces and strips stray punctuation", () => {
-    expect(normalise("emitter-coupled logic")).toBe("emitter coupled logic");
+    expect(normalise("cable-stayed")).toBe("cable stayed");
     expect(normalise("foo_bar/baz!")).toBe("foo bar baz");
-    expect(normalise("TTL.")).toBe("ttl");
+    expect(normalise("Truss.")).toBe("truss");
     expect(normalise(" + # . ")).toBe("");
   });
 });

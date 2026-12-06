@@ -417,7 +417,7 @@ describe("Bare Metal API routes integration", () => {
     expect((await replayRes.json()).status).toBe("scored");
 
     const packsJson = await (await getPacks()).json();
-    expect(packsJson.packs).toHaveLength(3);
+    expect(packsJson.packs).toHaveLength(6);
 
     const archiveJson = await (await getArchive()).json();
     expect(archiveJson.todayDailyNumber).toBeGreaterThanOrEqual(1);

@@ -1,12 +1,16 @@
 import { z } from "zod";
 
 export const CategorySchema = z.enum([
+  "mechanical",
+  "civil",
+  "electrical",
   "electronics",
-  "cs",
-  "embedded",
-  "semiconductor",
-  "math",
-  "tools",
+  "computer",
+  "chemical",
+  "aerospace",
+  "materials",
+  "manufacturing",
+  "general",
 ]);
 
 export const AnswerSchema = z.object({

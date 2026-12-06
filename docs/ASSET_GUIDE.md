@@ -1,6 +1,6 @@
 # BARE METAL — asset pack
 
-*The daily teardown.* A Krillion-style guessing game for engineers: 7 prompts a day, 25 seconds each, and rarer answers sink you deeper down the abstraction stack, from user space to bare metal.
+*The daily teardown.* A Krillion-style guessing game for engineers of every branch: 7 prompts a day, 25 seconds each, and rarer answers sink you deeper down the abstraction stack, from user space to bare metal.
 
 All assets are pixel-art SVGs (`shape-rendering="crispEdges"`), so they scale to any size without blurring.
 
@@ -16,11 +16,11 @@ All assets are pixel-art SVGs (`shape-rendering="crispEdges"`), so they scale to
 | `descent-backdrop.svg` | Full 9-zone scroll background with depth markers (480×3240) | The sea column |
 | `zone-01 … zone-09-*.svg` | Individual zone tiles (480×270) | Ocean zones |
 | `tier-1 … tier-6-*.svg` | Rarity badges with blurb | PLANKTON … ONE IN A KRILLION |
-| `tag-1 … tag-6-*.svg` | Small inline tier tags ("ERRATA · 85") | "RARE · 60" line tag |
+| `tag-1 … tag-6-*.svg` | Small inline tier tags ("DATASHEET · 60") | "RARE · 60" line tag |
 | `hud-top.svg` | DEPTH / SCORE panels + 7-prompt progress | Same |
-| `prompt-card.svg` | Prompt card | Same |
+| `prompt-card.svg` | Prompt card ("Name a type of bridge") | Same |
 | `input-bar.svg` | Timer ring + answer box + SINK button | DIVE button |
-| `answer-reveal.svg` | Answer bubble on the depth line | Same |
+| `answer-reveal.svg` | Answer bubble on the depth line ("Bascule") | Same |
 | `button-begin-teardown.svg` | Start button | ▼ BEGIN DESCENT ▼ |
 | `share-card.svg` | 1200×630 social share image | — |
 | `palette.svg` | Colour swatches | — |
@@ -49,7 +49,7 @@ All assets are pixel-art SVGs (`shape-rendering="crispEdges"`), so they scale to
 | Krillion | Bare Metal | Points | Colour | Meaning |
 |---|---|---|---|---|
 | PLANKTON | HELLO WORLD | 10 | dim | Everyone typed it first |
-| TOO CLEVER | COPY-PASTED | 15 | grey | Felt clever; Stack Overflow had it |
+| TOO CLEVER | COPY-PASTED | 15 | grey | Felt clever; everyone else thought of it too |
 | SCHOOLER | TEXTBOOK | 30 | green | Straight out of the syllabus |
 | RARE | DATASHEET | 60 | amber | Page 47, footnote 3 |
 | DEEP CUT | ERRATA | 85 | pink | The bug the vendor admitted to |
@@ -70,6 +70,8 @@ Every point sinks you deeper; 700 points (7 × 100) reaches the floor. The meter
 | 07 | The Transistor | 3 nm |
 | 08 | Silicon & Doping | 0.5 nm |
 | 09 | Bare Metal | 0.1 nm |
+
+The zones are the visual theme only. The questions cover all engineering branches (mechanical, civil, electrical, chemical, aerospace, computer).
 
 Suggested mapping: `depth_nm = 10000 * (0.1/10000) ** (score/700)` (log scale from 10 µm down to 0.1 nm).
 
